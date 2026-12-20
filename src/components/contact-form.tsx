@@ -18,7 +18,7 @@ export function ContactForm() {
       const res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ ...data, _subject: `New consultation request: ${data.business}`, _template: "table" }),
+        body: JSON.stringify({ ...data, _subject: `New consultation request: ${data.business || data.name}`, _template: "table" }),
       })
       const json = await res.json()
       if (!res.ok || String(json.success) !== "true") throw new Error(json.message)
@@ -46,8 +46,8 @@ export function ContactForm() {
           <Input id="name" name="name" autoComplete="name" required />
         </div>
         <div className="grid gap-2">
-          <Label htmlFor="business">Business name</Label>
-          <Input id="business" name="business" autoComplete="organization" required />
+          <Label htmlFor="business">Business name <span className="font-normal text-muted-foreground">(optional)</span></Label>
+          <Input id="business" name="business" autoComplete="organization" />
         </div>
         <div className="grid gap-2">
           <Label htmlFor="email">Email</Label>
@@ -66,7 +66,7 @@ export function ContactForm() {
         </div>
         <div className="grid gap-2 sm:col-span-2">
           <Label htmlFor="message">What takes up too much of your time?</Label>
-          <Textarea id="message" name="message" required />
+          <Textarea id="message" name="message" required maxLength={2000} placeholder="For example: we miss calls while we are with customers." />
         </div>
         <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
         {status === "error" && (

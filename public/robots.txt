@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://siddharthvoonna.github.io/SikeStudios/sitemap.xml

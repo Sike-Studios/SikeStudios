@@ -1,11 +1,13 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
 import { ArrowRight, ArrowUpRight, Check, Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { ContactForm } from "@/components/contact-form"
+import { Calculator, Example, Industries } from "@/components/sections"
+import { useActiveSection } from "@/lib/use-active-section"
 import { cn } from "@/lib/utils"
-import { faqs, founders, nav, services, steps, work } from "@/content"
+import { COMPANY_LINKEDIN, CONTACT_EMAIL, faqs, founders, nav, principles, services, steps, work } from "@/content"
 
 const container = "mx-auto w-full max-w-6xl px-5 sm:px-8"
 
@@ -20,12 +22,18 @@ function Logo() {
 
 function Header() {
   const [open, setOpen] = useState(false)
+  const active = useActiveSection()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [])
   return (
     <header className="sticky top-0 z-50 border-b bg-background/85 backdrop-blur">
       <div className={cn(container, "flex h-16 items-center justify-between")}>
         <Logo />
         <nav aria-label="Main" className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
-          {nav.map((n) => <a key={n.href} href={n.href} className="transition-colors hover:text-foreground">{n.label}</a>)}
+          {nav.map((n) => <a key={n.href} href={n.href} aria-current={n.href === `#${active}` ? "true" : undefined} className="transition-colors hover:text-foreground aria-current:font-medium aria-current:text-foreground">{n.label}</a>)}
         </nav>
         <div className="flex items-center gap-2">
           <Button asChild size="sm" className="hidden sm:inline-flex"><a href="#contact">Free consultation</a></Button>
@@ -61,11 +69,31 @@ function Section({ id, title, intro, children, className }: { id: string; title:
   )
 }
 
+function MobileCta() {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const update = () => {
+      const contact = document.getElementById("contact")
+      setShow(window.scrollY > 600 && !!contact && contact.getBoundingClientRect().top > window.innerHeight)
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => window.removeEventListener("scroll", update)
+  }, [])
+  if (!show) return null
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+      <Button asChild size="lg" className="w-full"><a href="#contact">Book a free consultation</a></Button>
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <div id="top">
+      <a href="#main" className="sr-only rounded-lg bg-primary px-4 py-2 text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]">Skip to content</a>
       <Header />
-      <main>
+      <main id="main">
         <section className={cn(container, "grid items-center gap-14 py-20 sm:py-28 lg:grid-cols-[1.15fr_0.85fr]")}>
           <div>
             <p className="text-sm font-medium text-accent">AI consulting for small businesses</p>
@@ -104,6 +132,18 @@ export default function App() {
           </div>
         </Section>
 
+        <Section id="industries" title="Where we can help" intro="Examples of the kind of work worth looking at, by type of business.">
+          <Industries />
+        </Section>
+
+        <Section id="example" title="An example: the missed call" intro="An illustration of one small fix. What is possible depends on the tools you use.">
+          <Example />
+        </Section>
+
+        <Section id="cost" title="What is one task costing you?" intro="Pick something your team does over and over.">
+          <Calculator />
+        </Section>
+
         <Section id="process" title="How it works" intro="If the right answer is something small, we will tell you that instead of selling you something bigger." className="bg-muted">
           <ol className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
@@ -114,6 +154,17 @@ export default function App() {
               </li>
             ))}
           </ol>
+        </Section>
+
+        <Section id="principles" title="How we decide">
+          <div className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            {principles.map((p) => (
+              <div key={p.title}>
+                <h3 className="text-lg font-semibold">{p.title}</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">{p.body}</p>
+              </div>
+            ))}
+          </div>
         </Section>
 
         <Section id="work" title="Selected work" intro="Websites we have built, plus one concept study.">
@@ -138,17 +189,24 @@ export default function App() {
         </Section>
 
         <Section id="founders" title="Founders" intro="You work directly with the two of us.">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2">
             {founders.map((f) => (
-              <Card key={f.name} className="flex items-center gap-5 p-6">
-                <span aria-hidden="true" className="grid size-16 shrink-0 place-items-center rounded-full bg-muted text-lg font-semibold">{f.initials}</span>
-                <div>
-                  <h3 className="text-lg font-semibold">{f.name}</h3>
-                  <p className="text-sm text-muted-foreground">{f.role}, Sike Studios</p>
-                  <a href={f.linkedin} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
-                    LinkedIn<ArrowUpRight className="size-3.5" />
-                  </a>
+              <Card key={f.name} className="p-7">
+                <div className="flex items-center gap-5">
+                  {f.photo ? (
+                    <img src={f.photo} alt={f.name} width={80} height={80} loading="lazy" className="size-20 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="grid size-20 shrink-0 place-items-center rounded-full bg-muted text-xl font-semibold">{f.initials}</span>
+                  )}
+                  <div>
+                    <h3 className="text-lg font-semibold">{f.name}</h3>
+                    <p className="text-sm text-muted-foreground">{f.role}, Sike Studios</p>
+                    <a href={f.linkedin} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+                      LinkedIn<ArrowUpRight className="size-3.5" /><span className="sr-only">for {f.name} (opens in a new tab)</span>
+                    </a>
+                  </div>
                 </div>
+                <p className="mt-5 leading-relaxed text-muted-foreground">{f.bio}</p>
               </Card>
             ))}
           </div>
@@ -170,17 +228,23 @@ export default function App() {
             <div>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Book a free consultation</h2>
               <p className="mt-4 text-lg leading-relaxed text-muted-foreground">Tell us about your business and where work gets stuck. We will reply by email to set up a time.</p>
+              <p className="mt-6 text-sm text-muted-foreground">Prefer email? <a className="font-medium text-foreground underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}?subject=Consultation`}>Write to us directly</a>.</p>
             </div>
             <ContactForm />
           </div>
         </section>
       </main>
-      <footer className="border-t py-10">
+      <footer className="border-t pb-24 pt-10 sm:pb-10">
         <div className={cn(container, "flex flex-col justify-between gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center")}>
           <Logo />
+          <div className="flex gap-5">
+            <a href={COMPANY_LINKEDIN} target="_blank" rel="noreferrer" className="hover:text-foreground">LinkedIn</a>
+            <a href="privacy.html" className="hover:text-foreground">Privacy</a>
+          </div>
           <p>© {new Date().getFullYear()} Sike Studios. Real tools, set up for real work.</p>
         </div>
       </footer>
+      <MobileCta />
     </div>
   )
 }
