@@ -17,14 +17,13 @@ export const hero = {
 }
 
 export const websites = {
-  title: "Your website should do some of the work.",
-  text: "People book, ask and pay on it without calling you. We design and build it, and it is quick on any phone.",
+  title: "Be the one they pick.",
+  text: "Your website is usually the first thing people see. We design and build it to win them over, then let them book, ask and pay right there.",
 }
-/** Shown on the laptop. Sketch boxes are x, y, width, height and corner radius on a 320 by 200 screen. */
-export const demos: { id: string; name: string; what: string; image: string; video?: string; sketch: [number, number, number, number, number][] }[] = [
-  { id: "vanta", name: "Vanta", what: "Demo, exotic car repair", image: "work/vanta.jpg", video: "work/vanta.mp4", sketch: [[8, 7, 26, 5, 2], [252, 6, 62, 8, 4], [93, 28, 134, 46, 4], [138, 90, 44, 16, 8], [104, 108, 116, 66, 10]] },
-  { id: "flower", name: "Flower studio", what: "Concept, flower subscriptions", image: "work/flower.jpg", sketch: [[10, 8, 26, 5, 2], [252, 8, 56, 5, 2], [118, 36, 84, 46, 4], [124, 88, 72, 10, 3], [90, 112, 140, 74, 10]] },
-  { id: "loco", name: "Loco Exotics", what: "Demo, luxury car service", image: "work/loco.jpg", video: "work/loco.mp4", sketch: [[252, 6, 62, 5, 2], [6, 40, 130, 36, 4], [6, 80, 200, 38, 4], [6, 136, 60, 13, 6], [58, 88, 198, 60, 10]] },
+/** Shown on the laptop. */
+export const demos: { id: string; name: string; what: string; image: string; video?: string }[] = [
+  { id: "loco", name: "Loco Exotics", what: "Demo, luxury car service", image: "work/loco.jpg", video: "work/loco.mp4" },
+  { id: "flower", name: "Flower studio", what: "Concept, flower subscriptions", image: "work/flower.jpg" },
 ]
 
 export const leadsText = {

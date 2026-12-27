@@ -6,7 +6,7 @@ import { ease, mix, range, still, useScrub, useSeen } from "@/lib/motion"
 
 const KEYS = [14, 14, 13, 12]
 
-/** A laptop that turns to face you and opens. Each demo gets sketched, then becomes the real site. */
+/** A laptop that turns to face you and opens on a demo site. */
 export function Websites() {
   const wrap = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
@@ -56,7 +56,7 @@ export function Websites() {
             <div ref={lid} className="lid">
               <div className="lid-back" />
               <div className="lid-front">
-                <div className="screen">{open && <Demo key={demos[at].id} demo={demos[at]} playing={playing} onEnd={next} />}</div>
+                <div className="screen"><Demo key={demos[at].id} demo={demos[at]} playing={playing} onEnd={next} /></div>
               </div>
             </div>
           </div>
@@ -74,29 +74,18 @@ export function Websites() {
 
 function Demo({ demo, playing, onEnd }: { demo: (typeof demos)[number]; playing: boolean; onEnd: () => void }) {
   const video = useRef<HTMLVideoElement>(null)
-  const [built, setBuilt] = useState(still)
   useEffect(() => {
-    if (built) return
-    const id = setTimeout(() => setBuilt(true), 1500)
-    return () => clearTimeout(id)
-  }, [built])
-  useEffect(() => {
-    if (!built) return
     const v = video.current
     if (v) { if (playing) v.play().catch(() => {}); else v.pause(); return }
     if (!playing) return
-    const id = setTimeout(onEnd, 5200)
+    const id = setTimeout(onEnd, 6200)
     return () => clearTimeout(id)
-  }, [built, playing, onEnd])
+  }, [playing, onEnd])
   return (
-    <div className="demo" data-built={built || undefined}>
+    <div className="demo">
       {demo.video
         ? <video ref={video} src={demo.video} poster={demo.image} muted playsInline preload="auto" onEnded={onEnd} />
         : <img src={demo.image} alt="" data-move={playing || undefined} />}
-      <svg viewBox="0 0 320 200" className="sketch">
-        <rect className="sheet" width="320" height="200" />
-        {demo.sketch.map(([x, y, w, h, r], i) => <rect key={i} x={x} y={y} width={w} height={h} rx={r} pathLength={1} style={{ animationDelay: `${120 + i * 110}ms` }} />)}
-      </svg>
     </div>
   )
 }

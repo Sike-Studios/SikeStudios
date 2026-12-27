@@ -5,7 +5,7 @@
   --foreground: #16191b;
   --card: #ffffff;
   --muted: #f4f5f5;
-  --muted-foreground: #696f77;
+  --muted-foreground: #4b5259;
   --primary: #16191b;
   --primary-foreground: #ffffff;
   --accent: #1d6b47;
@@ -16,7 +16,7 @@
 
   /* Everything is ink on white. Green only shows up when something got done. */
   --ink: #16191b;
-  --mute: #696f77;
+  --mute: #4b5259;
   --line: #e9eaec;
   --mist: #f4f5f5;
   --fog: #fafafa;
@@ -51,7 +51,7 @@
   * { border-color: var(--border); }
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  h1, h2 { text-wrap: balance; font-family: var(--font-display); font-weight: 400; }
+  h1, h2 { text-wrap: balance; font-family: var(--font-display); font-weight: 500; }
   h3 { text-wrap: balance; }
   ::selection { background: #e6f2ea; color: #16191b; }
   p { text-wrap: pretty; }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { board, leads } from "@/content"
-import { clamp, ease, mix, range, useScrub } from "@/lib/motion"
+import { ease, mix, range, still } from "@/lib/motion"
 
 /** Sticky notes straighten up, turn into cards and file themselves. */
 export function LeadBoard() {
@@ -47,7 +47,25 @@ export function LeadBoard() {
     setWon(p > 0.97)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [width])
-  useScrub(wrap, (r, vh) => clamp((vh * 0.92 - r.top) / (vh * 0.62 + r.height * 0.18)), draw)
+  const latest = useRef(draw)
+  latest.current = draw
+  // It plays by itself as soon as a good part of the board shows, so it is done while the heading is still up.
+  const at = useRef(0)
+  useEffect(() => { draw(at.current) }, [draw])
+  useEffect(() => {
+    if (still()) { at.current = 1; draw(1); return }
+    let raf = 0, start = 0
+    const run = (now: number) => {
+      start ||= now
+      at.current = Math.min(1, (now - start) / 1900)
+      latest.current(at.current)
+      if (at.current < 1) raf = requestAnimationFrame(run)
+    }
+    const sight = new IntersectionObserver(([e]) => { if (e.isIntersecting) { sight.disconnect(); raf = requestAnimationFrame(run) } }, { rootMargin: "0px 0px -24% 0px" })
+    sight.observe(wrap.current!)
+    return () => { sight.disconnect(); cancelAnimationFrame(raf) }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <div ref={wrap} className="lb" style={{ height }} data-won={won || undefined}>

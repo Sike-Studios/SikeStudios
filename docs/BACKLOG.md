@@ -15,7 +15,7 @@
 - The hero story: loose pieces around the headline become one page built for that business. All numbers in it are example data and labeled so.
 
 - Page order: hero, websites on a laptop, sticky notes that become a lead board, six smaller tools, the line, the questions, about, common questions.
-- The light behind the hero is faint and slightly grainy. No sparkles: they read as an AI logo.
+- The light behind the hero is faint and grainy, green into pink and light orange. No sparkles: they read as an AI logo.
 - The yearly number in the questions is what the time costs today. It is never worded as a saving we promise.
 
 ## Later

@@ -82,6 +82,8 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     el.style.height = still ? "" : `${vh + dockPx + holdPx}px`
     bd.style.setProperty("--scale", `${s}`)
     title.current!.style.setProperty("--w", `${layout.w * s}px`)
+    const low: CardId[] = mode === "desk" ? ["leads", "review"] : ["review"]
+    copy.current!.style.setProperty("--room", `${Math.min(...low.map((id) => loose[id].y - (layout.cards[id].h * loose[id].k) / 2)) - 8}px`)
     if (still) {
       el.style.setProperty("--dock", "1")
       const gone = new IntersectionObserver(([e]) => onPast(e.isIntersecting ? 0 : 2), { rootMargin: "-68px 0px 0px" })
@@ -206,7 +208,7 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
   )
 }
 
-/** Soft green light behind everything. It breathes in place. */
+/** Soft light behind everything, green into peach. It breathes in place. */
 export const Glow = ({ className = "" }: { className?: string }) => <div className={`glow ${className}`} aria-hidden><i /><i /><i /></div>
 
 function Loader() {
