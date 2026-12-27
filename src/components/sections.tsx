@@ -23,7 +23,7 @@ export function Industries() {
       <div aria-live="polite" className="min-h-64">
         <AnimatePresence mode="wait">
           <motion.ul key={current.id} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22 }}>
-            {current.points.map((p) => <li key={p} className="border-b py-6 font-display text-2xl font-medium tracking-tight first:pt-0 sm:text-3xl">{p}</li>)}
+            {current.points.map((p) => <li key={p} className="border-b py-6 font-display text-2xl font-normal tracking-tight first:pt-0 sm:text-3xl">{p}</li>)}
           </motion.ul>
         </AnimatePresence>
       </div>
@@ -48,7 +48,7 @@ export function Calculator() {
       </div>
       <div>
         <p className="text-white/70">That task costs about</p>
-        <output className="block font-display text-7xl font-bold tracking-tighter text-lime tabular-nums sm:text-8xl"><CountUp value={hours * rate * 52} /></output>
+        <output className="block font-display text-7xl font-normal tracking-[-0.04em] text-lime tabular-nums sm:text-8xl"><CountUp value={hours * rate * 52} /></output>
         <p className="text-white/70">a year. Hours x cost x 52 weeks. It is the cost today, not a promised saving.</p>
         <Button asChild size="lg" className="mt-8 bg-white text-foreground hover:bg-lime"><a href="#contact">Talk about this task <ArrowRight /></a></Button>
       </div>

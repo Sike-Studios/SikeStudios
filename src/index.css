@@ -1,26 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f6f2;
-  --foreground: #0c0d10;
+  --background: #ffffff;
+  --foreground: #16191b;
   --card: #ffffff;
-  --muted: #ebebe4;
-  --muted-foreground: #5c6360;
-  --primary: #0c0d10;
+  --muted: #f4f5f5;
+  --muted-foreground: #696f77;
+  --primary: #16191b;
   --primary-foreground: #ffffff;
-  --accent: #2b3bf5;
-  --border: #dcdcd3;
-  --input: #d9d9d2;
-  --ring: #2b3bf5;
+  --accent: #1d6b47;
+  --border: #e9eaec;
+  --input: #d9dcdf;
+  --ring: #16191b;
   --destructive: #b42318;
+
+  /* Everything is ink on white. Green only shows up when something got done. */
+  --ink: #16191b;
+  --mute: #696f77;
+  --line: #e9eaec;
+  --mist: #f4f5f5;
+  --fog: #fafafa;
+  --done: #1d6b47;
+  --done-wash: #e6f2ea;
+  --font-display: "Source Serif 4 Variable", ui-serif, Georgia, serif;
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, sans-serif;
-  --color-lime: #d4fb4e;
-  --animate-marquee: marquee 40s linear infinite;
-  @keyframes marquee { to { transform: translateX(-50%) } }
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display);
+  --color-lime: #e6f2ea;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -43,8 +51,9 @@
   * { border-color: var(--border); }
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-  h1, h2, h3 { text-wrap: balance; font-family: var(--font-display); }
-  ::selection { background: #d4fb4e; color: #0c0d10; }
+  h1, h2 { text-wrap: balance; font-family: var(--font-display); font-weight: 400; }
+  h3 { text-wrap: balance; }
+  ::selection { background: #e6f2ea; color: #16191b; }
   p { text-wrap: pretty; }
 }
 

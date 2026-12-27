@@ -1,6 +1,6 @@
 # SikeStudios
 
-Website for Sike Studios, AI consulting for small businesses. React, Tailwind CSS and shadcn-style components.
+Website for Sike Studios, which builds websites, chat, scheduling, invoicing and CRM systems. React, Tailwind CSS and shadcn-style components.
 
 ```bash
 npm install
