@@ -16,8 +16,7 @@ const container = "mx-auto w-full max-w-6xl px-5 sm:px-8"
 function Logo() {
   return (
     <a href="#top" className="flex items-center gap-2.5 font-semibold tracking-tight">
-      <span className="grid size-7 place-items-center rounded-md bg-primary text-sm text-primary-foreground">S</span>
-      Sike Studios
+      <img src="logo.png" alt="Sike Studios" className="h-11 w-auto" />
     </a>
   )
 }
