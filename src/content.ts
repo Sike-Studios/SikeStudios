@@ -18,12 +18,13 @@ export const hero = {
 
 export const websites = {
   title: "Be the one they pick.",
-  text: "Your website is usually the first thing people see. We design and build it to win them over, then let them book, ask and pay right there.",
+  text: "Your website is the first thing most people see. We build it to win them over, then let them book, ask and pay right there.",
 }
-/** Shown on the laptop. */
-export const demos: { id: string; name: string; what: string; image: string; video?: string }[] = [
-  { id: "loco", name: "Loco Exotics", what: "Demo, luxury car service", image: "work/loco.jpg", video: "work/loco.mp4" },
-  { id: "flower", name: "Flower studio", what: "Concept, flower subscriptions", image: "work/flower.jpg" },
+/** Shown on the laptop, in this order. `secs` is how long each one stays up. */
+export const demos: { id: string; name: string; what: string; image: string; video?: string; secs: number }[] = [
+  { id: "vanta", name: "Vanta", what: "Demo, exotic auto repair", image: "work/vanta.jpg", video: "work/vanta.mp4", secs: 9.8 },
+  { id: "flower", name: "Flower Studio", what: "Concept, flower delivery", image: "work/flower.jpg", secs: 6 },
+  { id: "loco", name: "Loco Exotics", what: "Demo, luxury car service", image: "work/loco.jpg", video: "work/loco.mp4", secs: 7.7 },
 ]
 
 export const leadsText = {

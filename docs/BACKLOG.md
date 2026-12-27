@@ -12,6 +12,8 @@
 - The look: minimal, serious, results. Ink on white, serif headlines, real product pieces. No characters, no illustrations, no loud colors.
 - Green only appears when something got done (booked, paid, live). The sticky note is the one other color: it is the old way.
 - References: steep.app and Notion for the approach, not to copy. Vanta for the opening.
+- The laptop is our own render: unbranded, 36 small pictures in `public/laptop`, played by scroll. The site on its screen is real page content pinned to the corners in `src/site/laptop.json`.
+- Demos on the laptop: Vanta, Flower Studio, Loco Exotics. No real company's name on any of them.
 - The hero story: loose pieces around the headline become one page built for that business. All numbers in it are example data and labeled so.
 
 - Page order: hero, websites on a laptop, sticky notes that become a lead board, six smaller tools, the line, the questions, about, common questions.
