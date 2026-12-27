@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { ArrowRight, CalendarDays, Globe, LayoutGrid, MessageSquare, Receipt, Star, Users } from "lucide-react"
 import { CTA, hero } from "@/content"
-import { Chat, Hours, Invoices, Leads, Review, Schedule, Website, type CardProps } from "./cards"
-import { BEATS, LAST, WHERE, businesses, since, type Business } from "./data"
+import { Chat, Hours, Invoices, Leads, Review, Schedule, Website, type Answer, type CardProps } from "./cards"
+import { BEATS, DONE, LAST, WHERE, businesses, since, type Business } from "./data"
 import { IDS, boardFor, looseFor, modeFor, type Board, type CardId } from "./layout"
 import "./hero.css"
 
@@ -13,13 +13,14 @@ const ease = (t: number) => t * t * t * (t * (6 * t - 15) + 10)
 const out = (t: number) => 1 - (1 - t) ** 4
 
 const CARDS: Record<CardId, (p: CardProps) => ReactNode> = { hours: Hours, leads: Leads, chat: Chat, bills: Invoices, site: Website, slot: Schedule, review: Review }
-/** How much each card drifts and leans toward the pointer while loose. */
-const DEPTH: Record<CardId, number> = { site: 0.7, review: 1.1, leads: 0.9, chat: 1, bills: 0.75, slot: 1.2, hours: 0.85 }
 
 /** Vanta's opening: count, a small window opens fast to a thin border, then crawls to full. */
 const INTRO = { count: 620, open: 920, cards: 1180, done: 2760 }
 
-export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
+/** 0: the headline and its button are up. 1: they are gone. 2: the whole hero has scrolled by. */
+export type Stage = 0 | 1 | 2
+
+export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
   const wrap = useRef<HTMLElement>(null)
   const board = useRef<HTMLDivElement>(null)
   const copy = useRef<HTMLDivElement>(null)
@@ -34,20 +35,25 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
   const [playing, setPlaying] = useState(false)
   const [docked, setDocked] = useState(false)
   const [intro, setIntro] = useState<"count" | "open" | "done">(still || scrollY > 40 ? "done" : "count")
+  // The visitor can post or skip the drafted reply. Pointing at the card gives them time to.
+  const [answer, setAnswer] = useState<Answer>(null)
+  const [hold, setHold] = useState(false)
+  const beat = step ? BEATS[step - 1][0] : null
   const byScroll = mode === "feed" && docked && !still
 
   // The loop: one customer goes through every card, then the next kind of business takes over.
   useEffect(() => {
-    if (still || !playing || byScroll) return
+    if (still || !playing || byScroll || (beat === "draft" && hold && !answer)) return
     const from = step === 0 ? 0 : BEATS[step - 1][1]
-    const wait = (step < BEATS.length ? BEATS[step][1] : 0) - from
+    const wait = beat === "draft" && answer ? 1.3 : (step < BEATS.length ? BEATS[step][1] : 0) - from
     const id = setTimeout(() => {
       if (step < LAST) return setStep(step + 1)
       if (!picked) setBiz((biz + 1) % businesses.length)
       setStep(0)
     }, Math.max(60, wait * 1000))
     return () => clearTimeout(id)
-  }, [still, playing, byScroll, step, biz, picked])
+  }, [still, playing, byScroll, step, biz, picked, beat, hold, answer])
+  useEffect(() => { if (!still && step < 3) setAnswer(null) }, [step, biz, still])
 
   const choose = useCallback((i: number) => { setPicked(true); setBiz(i); if (!still) setStep((s) => (matchMedia("(max-width: 759px)").matches ? s : 0)) }, [still])
 
@@ -78,12 +84,12 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
     title.current!.style.setProperty("--w", `${layout.w * s}px`)
     if (still) {
       el.style.setProperty("--dock", "1")
-      const gone = new IntersectionObserver(([e]) => onPast(!e.isIntersecting), { rootMargin: "-68px 0px 0px" })
+      const gone = new IntersectionObserver(([e]) => onPast(e.isIntersecting ? 0 : 2), { rootMargin: "-68px 0px 0px" })
       gone.observe(copy.current!)
       return () => gone.disconnect()
     }
 
-    const st = { p: 0, mx: 0, my: 0, tx: 0, ty: 0, last: 0, raf: 0, seen: true, dock: false, past: false, step: 0, at: 0 }
+    const st = { p: 0, last: 0, raf: 0, seen: true, dock: false, stage: 0 as Stage, step: 0, at: 0 }
     // How far down the page each beat happens on a phone.
     const marks = BEATS.map(([beat], i) => {
       const c = layout.cards[WHERE[beat]], first = BEATS.findIndex(([x]) => WHERE[x] === WHERE[beat])
@@ -98,8 +104,6 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
       st.last = now
       const k = 1 - Math.exp(-dt * 11)
       st.p += (goal() - st.p) * k
-      st.mx += (st.tx - st.mx) * k * 0.35
-      st.my += (st.ty - st.my) * k * 0.35
       const p = clamp(st.p), over = Math.max(0, st.p - 1)
       const age = born ? now - born : 1e6
       const y = -clamp((over * holdPx) / (pan * 1.15 || 1)) * pan
@@ -116,14 +120,15 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
       IDS.forEach((id, i) => {
         const node = nodes.current[id]
         if (!node) return
-        const slot = layout.cards[id], at = loose[id], d = DEPTH[id]
+        const slot = layout.cards[id], at = loose[id]
         const e = out(range(age, INTRO.cards - INTRO.open + i * 55, INTRO.cards - INTRO.open + i * 55 + 1250))
         const j = ease(range(p, 0.04 + i * 0.025, 0.8 + i * 0.025))
         const free = 1 - j
-        const sway = Math.sin(t * 0.62 * d + i * 1.9) * 5 * free, roll = Math.cos(t * 0.5 * d + i * 2.3) * 3.5 * free
+        // Loose cards only breathe up and down. Any sideways drift reads as a glitch.
+        const sway = Math.sin(t * 0.5 + i * 1.9) * 4 * free
         // Cards open outward from the middle of the screen, then travel to their place on the page.
-        const lx = mix(vw / 2 + (at.x - vw / 2) * 0.35, at.x, e) + roll - st.mx * 12 * d * free
-        const ly = mix(vh * 0.52 + (at.y - vh * 0.52) * 0.35, at.y, e) + sway - st.my * 9 * d * free
+        const lx = mix(vw / 2 + (at.x - vw / 2) * 0.35, at.x, e)
+        const ly = mix(vh * 0.52 + (at.y - vh * 0.52) * 0.35, at.y, e) + sway
         const cx = slot.x + slot.w / 2, cy = slot.y + slot.h / 2
         const X = (lx - bx) / s + layout.w / 2, Y = (ly - by - y) / s + layout.h / 2
         const size = mix((at.k / s) * mix(0.8, 1, e), 1, j)
@@ -133,8 +138,8 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
       })
       const dock = p > 0.62
       if (dock !== st.dock) { st.dock = dock; setDocked(dock) }
-      const past = p > 0.3
-      if (past !== st.past) { st.past = past; onPast(past) }
+      const stage: Stage = p <= 0.3 ? 0 : mode === "feed" || el.getBoundingClientRect().bottom < innerHeight - 6 ? 2 : 1
+      if (stage !== st.stage) { st.stage = stage; onPast(stage) }
       if (mode === "feed" && dock) {
         // Phones: whichever card is on screen is the one doing something.
         const goalStep = Math.min(LAST, marks.filter((m) => m <= -y).length)
@@ -148,12 +153,10 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
     }
     const tick = (now: number) => { st.raf = 0; draw(now); if (st.seen) wake() }
     const wake = () => { st.raf ||= requestAnimationFrame(tick) }
-    const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { st.tx = (e.clientX / vw) * 2 - 1; st.ty = (e.clientY / vh) * 2 - 1 } }
-    const sight = new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; st.last = 0; setPlaying(e.isIntersecting); if (st.seen) wake() })
+    const sight = new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; st.last = 0; if (!e.isIntersecting) { st.stage = 2; onPast(2) } setPlaying(e.isIntersecting); if (st.seen) wake() })
     sight.observe(el)
-    addEventListener("pointermove", move, { passive: true })
     draw(performance.now())
-    return () => { cancelAnimationFrame(st.raf); sight.disconnect(); removeEventListener("pointermove", move) }
+    return () => { cancelAnimationFrame(st.raf); sight.disconnect() }
   }, [size, layout.w, mode, still, onPast, intro])
 
   useEffect(() => {
@@ -170,31 +173,41 @@ export function Hero({ onPast }: { onPast: (past: boolean) => void }) {
   useEffect(() => { document.documentElement.classList.toggle("intro", intro === "count") }, [intro])
 
   const b = businesses[biz]
+  const lit = (id: CardId) => !!beat && WHERE[beat] === id && (beat === "draft" ? answer === "post" : beat === "posted" ? answer !== "skip" : DONE.includes(beat))
   return (
     <section ref={wrap} className="hero" data-mode={mode} data-intro={intro} data-still={still || undefined} data-docked={docked || still || undefined} aria-label="Introduction">
       {intro !== "done" && <Loader />}
       <div className="pin">
+        <Glow />
         <div ref={copy} className="hero-copy">
           <h1>{hero.title.map((l) => <span key={l}><b>{l}</b> </span>)}</h1>
           <p>{hero.text}</p>
-          <Go href="#contact" className="hero-go">{CTA}</Go>
+          <Go href="#start" className="hero-go">{CTA}</Go>
         </div>
         <div ref={title} className="hero-title">
           <h2>{hero.docked}</h2>
           <Switch biz={biz} choose={choose} />
         </div>
         <p className="sr-only">An example page showing a website, chat, leads, calendar, invoices, Google reviews and hours saved, all in one place.</p>
-        <div ref={board} className="board" aria-hidden style={{ width: layout.w, height: layout.h }}>
+        <div ref={board} className="board" style={{ width: layout.w, height: layout.h }}>
           <Frame layout={layout} b={b} step={step} />
           {IDS.map((id) => {
             const Card = CARDS[id], { x, y, w, h } = layout.cards[id]
-            return <div key={id} ref={(n) => { nodes.current[id] = n }} className={`card is-${id}`} style={{ left: x, top: y, width: w, height: h }}><Card b={b} step={step} h={h} /></div>
+            return (
+              <div key={id} ref={(n) => { nodes.current[id] = n }} className={`card is-${id}`} aria-hidden={id !== "review" || undefined} data-lit={lit(id) || undefined} style={{ left: x, top: y, width: w, height: h }}
+                {...(id === "review" && { onPointerEnter: (e: PointerEvent) => setHold(e.pointerType === "mouse"), onPointerLeave: () => setHold(false), onFocus: () => setHold(true), onBlur: () => setHold(false) })}>
+                <Card b={b} step={step} h={h} answer={answer} onAnswer={setAnswer} />
+              </div>
+            )
           })}
         </div>
       </div>
     </section>
   )
 }
+
+/** Soft green light behind everything. It breathes in place. */
+export const Glow = ({ className = "" }: { className?: string }) => <div className={`glow ${className}`} aria-hidden><i /><i /><i /></div>
 
 function Loader() {
   const [n, setN] = useState(0)
@@ -232,18 +245,18 @@ function Switch({ biz, choose }: { biz: number; choose: (i: number) => void }) {
 }
 
 const said = (b: Business, step: number) =>
-  since(step, "hours") ? b.log.hours : since(step, "review") ? b.log.review : since(step, "paid") ? b.log.paid : since(step, "sent") ? b.log.sent
+  since(step, "hours") ? b.log.hours : since(step, "posted") ? "Reply posted" : since(step, "draft") ? b.log.draft : since(step, "review") ? b.log.review : since(step, "paid") ? b.log.paid : since(step, "sent") ? b.log.sent
   : since(step, "slot") ? b.log.slot : since(step, "lead") ? b.log.lead : since(step, "reply") ? b.log.chat : since(step, "live") ? b.log.site : "Good morning"
 
 function Frame({ layout, b, step }: { layout: Board; b: Business; step: number }) {
   const line = said(b, step)
   const items = [[LayoutGrid, "Overview"], [Users, b.words.leads], [CalendarDays, b.words.calendar], [Receipt, b.words.invoices], [MessageSquare, "Chat"], [Star, "Reviews"], [Globe, "Website"]] as const
   return (
-    <div className="frame">
+    <div className="frame" aria-hidden>
       {layout.side > 0 && (
         <div className="side" style={{ width: layout.side }}>
           <div className="org"><b>Y</b>Your company</div>
-          {items.map(([Icon, label], i) => <span key={i} data-on={i === 0 || undefined}><Icon />{label}</span>)}
+          {items.map(([Icon, label], i) => <span key={i} data-on={i === 0 || undefined}><Icon />{label}{label === "Reviews" && since(step, "draft") && !since(step, "posted") && <u>1</u>}</span>)}
           <small>Example data</small>
         </div>
       )}

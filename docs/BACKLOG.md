@@ -14,15 +14,12 @@
 - References: steep.app and Notion for the approach, not to copy. Vanta for the opening.
 - The hero story: loose pieces around the headline become one page built for that business. All numbers in it are example data and labeled so.
 
-## Next
-1. Services: one section each, with a working piece. Websites could be a laptop that opens while a site gets built on it.
-2. Bottleneck review: a chart of where the week goes, before and after.
-3. "See what we can do for you" onboarding: type of business, what eats the time, how often, then their own version of the page and a form that is already filled in. Always skippable.
-4. The winding timeline from the reference video, for how a project runs.
-5. About, a few real questions, and the form. Remove "Where it helps" and the calculator.
+- Page order: hero, websites on a laptop, sticky notes that become a lead board, six smaller tools, the line, the questions, about, common questions.
+- The light behind the hero is faint and slightly grainy. No sparkles: they read as an AI logo.
+- The yearly number in the questions is what the time costs today. It is never worded as a saving we promise.
 
 ## Later
-- Where form entries and bookings go.
+- Where form entries and bookings go. Today the form goes to our inbox through FormSubmit, and the page says so.
 - Voice demo.
 - New logo. It goes in the opening (Loader in src/hero/hero.tsx), the header, the share image, favicon and touch icon.
 - Phone number and domain.

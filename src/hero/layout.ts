@@ -2,29 +2,29 @@ export type CardId = "site" | "chat" | "leads" | "slot" | "bills" | "review" | "
 export interface Box { x: number; y: number; w: number; h: number }
 export interface Board { w: number; h: number; side: number; top: number; cards: Record<CardId, Box> }
 
-export const IDS: CardId[] = ["site", "chat", "review", "bills", "slot", "leads", "hours"]
+export const IDS: CardId[] = ["review", "site", "chat", "hours", "bills", "slot", "leads"]
 
 /** Where every card lives once it has joined the page. */
 const desk: Board = {
   w: 1180, h: 690, side: 184, top: 56,
   cards: {
-    site: { x: 200, y: 56, w: 260, h: 196 }, review: { x: 200, y: 264, w: 260, h: 186 }, slot: { x: 200, y: 462, w: 260, h: 212 },
-    hours: { x: 472, y: 56, w: 380, h: 228 }, leads: { x: 472, y: 296, w: 380, h: 378 },
+    site: { x: 200, y: 56, w: 260, h: 190 }, hours: { x: 200, y: 258, w: 260, h: 200 }, slot: { x: 200, y: 470, w: 260, h: 204 },
+    review: { x: 472, y: 56, w: 380, h: 286 }, leads: { x: 472, y: 354, w: 380, h: 320 },
     chat: { x: 864, y: 56, w: 300, h: 330 }, bills: { x: 864, y: 398, w: 300, h: 276 },
   },
 }
 const pair: Board = {
-  w: 732, h: 1080, side: 0, top: 52,
+  w: 732, h: 1110, side: 0, top: 52,
   cards: {
-    hours: { x: 16, y: 52, w: 344, h: 228 }, leads: { x: 16, y: 292, w: 344, h: 330 }, slot: { x: 16, y: 634, w: 344, h: 214 }, review: { x: 16, y: 860, w: 344, h: 204 },
-    chat: { x: 372, y: 52, w: 344, h: 330 }, bills: { x: 372, y: 394, w: 344, h: 328 }, site: { x: 372, y: 734, w: 344, h: 330 },
+    review: { x: 16, y: 52, w: 344, h: 286 }, leads: { x: 16, y: 350, w: 344, h: 320 }, hours: { x: 16, y: 682, w: 344, h: 204 }, site: { x: 16, y: 898, w: 344, h: 196 },
+    chat: { x: 372, y: 52, w: 344, h: 330 }, bills: { x: 372, y: 394, w: 344, h: 380 }, slot: { x: 372, y: 786, w: 344, h: 308 },
   },
 }
 /** Phones: one column, in the order the story happens. */
 const feed = (w: number): Board => {
   const cards = {} as Board["cards"]
   let y = 48
-  const tall: [CardId, number][] = [["site", 210], ["chat", 326], ["leads", 268], ["slot", 206], ["bills", 278], ["review", 172], ["hours", 236]]
+  const tall: [CardId, number][] = [["site", 210], ["chat", 326], ["leads", 268], ["slot", 206], ["bills", 278], ["review", 288], ["hours", 214]]
   for (const [id, h] of tall) { cards[id] = { x: 8, y, w: w - 16, h }; y += h + 10 }
   return { w, h: y - 2, side: 0, top: 48, cards }
 }
@@ -45,19 +45,19 @@ export function looseFor(vw: number, vh: number, b: Board): Record<CardId, Loose
     const from = (id: CardId, X: number, Y: number, low = false) => {
       const w = b.cards[id].w * k, right = X > 720
       const edge = c + (X - 720) * kx
-      return make(id, right ? edge - w : edge, low ? vh - (900 - Y) * k : 68 + (Y - 68) * k, k)
+      return make(id, right ? edge - w : edge, low ? vh - (900 - Y) * k + Math.max(0, 820 - vh) * 0.22 : 68 + (Y - 68) * k, k)
     }
     return {
-      site: from("site", 56, 112), review: from("review", 20, 332), slot: from("slot", 68, 542),
-      leads: from("leads", 338, 622, true), hours: from("hours", 1120, 690, true),
-      chat: from("chat", 1388, 104), bills: from("bills", 1434, 458),
+      site: from("site", 58, 104), hours: from("hours", 22, 344), slot: from("slot", 54, 656, true),
+      chat: from("chat", 1384, 96), bills: from("bills", 1424, 578, true),
+      leads: from("leads", 338, 568, true), review: from("review", 1108, 604, true),
     }
   }
   if (mode === "pair") {
     const k = 0.74, w = 344 * k, at = (n: number) => 20 + n * (w + 14), top = vh * 0.46, tall = (id: CardId) => b.cards[id].h * k
     return {
-      review: make("review", at(0), top, k), leads: make("leads", at(0), top + tall("review") + 14, k), site: make("site", at(0), vh + 40, k),
-      hours: make("hours", at(1), top + 56, k), slot: make("slot", at(1), top + tall("hours") + 70, k),
+      review: make("review", at(0), top, k), leads: make("leads", at(0), top + tall("review") + 14, k),
+      hours: make("hours", at(1), top + 56, k), site: make("site", at(1), top + tall("hours") + 70, k), slot: make("slot", at(1), top + tall("hours") + tall("site") + 84, k),
       chat: make("chat", at(2), top + 20, k), bills: make("bills", at(2), top + tall("chat") + 34, k),
     }
   }

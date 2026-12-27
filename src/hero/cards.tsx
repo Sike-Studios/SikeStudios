@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { ArrowUp, Check } from "lucide-react"
+import { ArrowUp, Check, X } from "lucide-react"
 import { since, type Bill, type Business, type Row } from "./data"
 
-export interface CardProps { b: Business; step: number; h: number }
+export type Answer = "post" | "skip" | null
+export interface CardProps { b: Business; step: number; h: number; answer: Answer; onAnswer: (a: Answer) => void }
 
 const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US")
 const initials = (name: string) => name.split(" ").map((w) => w[0]).join("").slice(0, 2)
 
 /** Eases a number toward its target, so counters and lines travel instead of jumping. */
-function useTween(target: number, ms = 900) {
+function useTween(target: number, ms = 900, steady = false) {
   const [value, setValue] = useState(target)
   const now = useRef(target)
   useEffect(() => {
@@ -18,14 +19,15 @@ function useTween(target: number, ms = 900) {
     let raf = 0, start = 0
     const run = (t: number) => {
       start ||= t
-      const p = Math.min(1, (t - start) / ms), e = 1 - (1 - p) ** 4
+      const p = ms ? Math.min(1, (t - start) / ms) : 1, e = steady ? p : 1 - (1 - p) ** 4
       now.current = from + (target - from) * e
       setValue(now.current)
       if (p < 1) raf = requestAnimationFrame(run)
     }
     raf = requestAnimationFrame(run)
     return () => cancelAnimationFrame(raf)
-  }, [target, ms])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
   return value
 }
 
@@ -54,8 +56,8 @@ export function Hours({ b, step }: CardProps) {
   const [ex, ey] = pts[n]
   return (
     <>
-      <Head title="Hours back this week" side={<span className="gain">+{(all[all.length - 1] - all[0]).toFixed(1).replace(".0", "")} since week one</span>} />
-      <div className="big">{value.toFixed(1)}</div>
+      <Head title="Hours back this week" />
+      <div className="tally"><span className="big">{value.toFixed(1)}</span><span className="gain">+{(value - all[0]).toFixed(1).replace(".0", "")} since week one</span></div>
       <div className="chart">
         <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
           <defs><linearGradient id="hours-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="var(--done)" stopOpacity=".16" /><stop offset="1" stopColor="var(--done)" stopOpacity="0" /></linearGradient></defs>
@@ -141,8 +143,15 @@ export function Schedule({ b, step }: CardProps) {
 
 const Star = () => <svg viewBox="0 0 20 20"><path d="M10 1.6l2.5 5.3 5.8.8-4.2 4 1 5.7L10 14.6l-5.1 2.8 1-5.7-4.2-4 5.8-.8z" /></svg>
 const Stars = ({ on = true }: { on?: boolean }) => <span className="stars" data-on={on || undefined}>{[0, 1, 2, 3, 4].map((i) => <Star key={i} />)}</span>
-export function Review({ b, step }: CardProps) {
-  const fresh = since(step, "review")
+/** Writes the reply out the way the assistant would. */
+function Typed({ text, on, all }: { text: string; on: boolean; all: boolean }) {
+  const typed = Math.round(useTween(on ? text.length : 0, on ? 2100 : 0, true)), n = all ? text.length : typed
+  return <span className="typed"><span>{text.slice(0, n)}</span><span aria-hidden>{text.slice(n)}</span></span>
+}
+export function Review({ b, step, answer, onAnswer }: CardProps) {
+  const fresh = since(step, "review"), draft = since(step, "draft")
+  const said: Answer = answer ?? (since(step, "posted") ? "post" : null)
+  const state = !fresh ? "post" : !draft ? "writing" : said ?? "ask"
   const count = Math.round(useTween(b.reviews + (fresh ? 1 : 0), 500))
   return (
     <>
@@ -151,6 +160,18 @@ export function Review({ b, step }: CardProps) {
       <div className="said">
         <Fold open={fresh} className="slow"><p><b>{b.review.name}<Stars on={fresh} /></b>{b.review.text}</p></Fold>
         <Fold open={!fresh} className="slow"><p><b>{b.older.name}<Stars /></b>{b.older.text}</p></Fold>
+      </div>
+      <div className="draft" data-state={state} key={`${b.id}${fresh}`}>
+        <div className="d-head"><span>{state === "writing" ? "Writing a reply" : "Reply drafted for you"}</span><span><Check />Reply posted</span><span>Skipped, nothing sent</span></div>
+        <p>{fresh ? <Typed text={b.review.reply} on={draft} all={said !== null} /> : b.older.reply}</p>
+        {fresh && (
+          <Fold open={state === "ask"}>
+            <div className="d-go">
+              <button type="button" disabled={state !== "ask"} onClick={() => onAnswer("post")}><Check />Post reply</button>
+              <button type="button" disabled={state !== "ask"} onClick={() => onAnswer("skip")}><X />Skip</button>
+            </div>
+          </Fold>
+        )}
       </div>
     </>
   )
