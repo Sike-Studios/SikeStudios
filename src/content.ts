@@ -31,8 +31,8 @@ export const work = [
 
 // To show a photo, add the file to public/founders/ and set photo, e.g. "founders/siddharth.jpg".
 export const founders: { name: string; initials: string; role: string; linkedin: string; photo?: string; bio: string }[] = [
-  { name: "Siddharth Voonna", initials: "SV", role: "Co-Founder", linkedin: "https://www.linkedin.com/in/siddharth-voonna/", bio: "Siddharth co-founded Sike Studios to make AI useful for business owners who do not have a technical team. The starting point is always how the work gets done today, then setting up only what is worth using." },
-  { name: "Kemal Rahman", initials: "KR", role: "Co-Founder", linkedin: "https://www.linkedin.com/in/kemal-rahman203/", bio: "Kemal co-founded Sike Studios and brings hands-on web work to the firm, including the projects published on Kemal's GitHub. The goal is tools that fit the software and habits a business already has." },
+  { name: "Siddharth Voonna", initials: "SV", role: "Co-Founder", photo: "founders/siddharth.jpg", linkedin: "https://www.linkedin.com/in/siddharth-voonna/", bio: "Siddharth co-founded Sike Studios to make AI useful for business owners who do not have a technical team. The starting point is always how the work gets done today, then setting up only what is worth using." },
+  { name: "Kemal Rahman", initials: "KR", role: "Co-Founder", photo: "founders/kemal.jpg", linkedin: "https://www.linkedin.com/in/kemal-rahman203/", bio: "Kemal co-founded Sike Studios and brings hands-on web work to the firm, including the projects published on Kemal's GitHub. The goal is tools that fit the software and habits a business already has." },
 ]
 
 export const industries = [
