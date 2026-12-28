@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Globe, LayoutGrid, MessageSquare, Receipt, St
 import { CTA, hero, services } from "@/content"
 import { Show, type ShowHandle } from "@/site/show"
 import { lengths } from "./camera"
+import { makePager } from "./pager"
 import { Chat, Hours, Invoices, Leads, Review, Schedule, Website, type Answer, type CardProps } from "./cards"
 import { BEATS, DONE, LAST, WHERE, businesses, since, type Business } from "./data"
 import { IDS, boardFor, looseFor, modeFor, pageFor, widen, type Board, type CardId } from "./layout"
@@ -46,9 +47,9 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     const pan = feed ? Math.max(0, layout.h - room) : 0
     const bx = vw / 2, by = head + bar + (feed ? layout.h / 2 : Math.max(0, (room - layout.h * s) / 2) + (layout.h * s) / 2)
     const on = (x: number, y: number) => ({ x: bx + (x - layout.w / 2) * s, y: by + (y - layout.h / 2) * s - pan })
-    return { at: lengths(mode, services.length), scene: { vw, vh, mode, board: layout, scale: s, on }, pan, bx, by, dockPx: vh * (feed ? 0.85 : 1.05), holdPx: feed ? pan * 1.15 + vh * 0.12 : vh * 0.6 }
+    return { at: lengths(mode, services.length), scene: { vw, vh, mode, board: layout, scale: s, on }, pan, bx, by, dockPx: vh * (feed ? 0.85 : 1.05), holdPx: feed ? pan * 1.15 + vh * 0.1 : vh * 0.42 }
   }, [size, mode, layout, room, head, bar, scale])
-  const jump = useCallback((i: number) => scrollTo({ top: wrap.current!.offsetTop + dockPx + holdPx + (at.list[0] + (i + 0.5) * 0.42) * size.vh }), [at, dockPx, holdPx, size.vh])
+  const jump = useCallback((i: number) => scrollTo({ top: wrap.current!.offsetTop + dockPx + holdPx + at.stops[i + 1] * size.vh }), [at, dockPx, holdPx, size.vh])
   const [biz, setBiz] = useState(0)
   const [step, setStep] = useState(still ? LAST : 0)
   const [picked, setPicked] = useState(false)
@@ -127,9 +128,12 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     const draw = (now: number) => {
       const dt = Math.min(0.05, (now - (st.last || now)) / 1000), t = now / 1000
       st.last = now
-      const k = 1 - Math.exp(-dt * 11)
-      st.px += (goal() - st.px) * k
-      if (Math.abs(goal() - st.px) < 0.3) st.px = goal()
+      const held = pager?.held() ?? null
+      if (held !== null) st.px = held - (el.getBoundingClientRect().top + scrollY)
+      else {
+        st.px += (goal() - st.px) * (1 - Math.exp(-dt * 16))
+        if (Math.abs(goal() - st.px) < 0.3) st.px = goal()
+      }
       const p = clamp(st.px / dockPx), over = clamp((st.px - dockPx) / holdPx), u = Math.max(0, (st.px - dockPx - holdPx) / vh)
       if (p > 0.4) setNear(true)
       const age = born ? now - born : 1e6
@@ -200,8 +204,9 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     const wake = () => { st.raf ||= requestAnimationFrame(tick) }
     const sight = new IntersectionObserver(([e]) => { st.seen = e.isIntersecting; st.last = 0; if (!e.isIntersecting) { st.stage = 2; onPast(2) } setPlaying(e.isIntersecting); if (st.seen) wake() })
     sight.observe(el)
+    const pager = matchMedia("(pointer: coarse)").matches ? null : makePager(() => { const top = el.getBoundingClientRect().top + scrollY; return at.stops.map((s) => Math.round(top + dockPx + holdPx + s * vh)) })
     draw(performance.now())
-    return () => { cancelAnimationFrame(st.raf); sight.disconnect() }
+    return () => { cancelAnimationFrame(st.raf); sight.disconnect(); pager?.stop() }
   }, [size, base, layout, room, head, bar, scale, at, dockPx, holdPx, pan, bx, by, mode, still, onPast, intro])
 
   useEffect(() => {
@@ -222,7 +227,8 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     <section ref={wrap} className="hero" data-mode={mode} data-intro={intro} data-still={still || undefined} data-docked={docked || still || undefined} aria-label="Introduction">
       {intro !== "done" && <Loader />}
       {/* "What we do" lands on the list. */}
-      {!still && <span id="services" className="place" style={{ top: dockPx + holdPx + (at.list[0] + 0.02) * size.vh }} />}
+      {!still && <span id="services" className="place" style={{ top: dockPx + holdPx + at.stops[1] * size.vh }} />}
+      {!still && at.stops.map((s, i) => <i key={i} className="place stop" style={{ top: dockPx + holdPx + s * size.vh }} />)}
       <div className="pin">
         <Glow />
         <div ref={copy} className="hero-copy">

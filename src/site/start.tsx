@@ -21,14 +21,18 @@ export function Start() {
   const picked = useMemo(() => (Object.keys(hours) as TaskId[]).map((id) => ({ id, hours: hours[id]!, ...tasks[id], name: k?.names?.[id] ?? tasks[id].name })), [hours, k])
   const total = picked.reduce((n, t) => n + t.hours, 0)
 
-  // While this section holds the middle of the screen, the rest of the page goes dark behind it,
-  // the way it does behind a dialog. Everything before it was a demo; this is the part to use.
-  const section = useRef<HTMLElement>(null)
+  // Once the heading is well in view the page goes dark behind this section, the way it does behind a dialog, and
+  // it comes back as soon as the panel is on its way out. Measured by hand: observer margins do nothing in an iframe.
+  const heading = useRef<HTMLHeadingElement>(null)
   const [night, setNight] = useState(false)
   useEffect(() => {
-    const sight = new IntersectionObserver(([e]) => setNight(e.isIntersecting), { rootMargin: "-44% 0px -44% 0px" })
-    sight.observe(section.current!)
-    return () => sight.disconnect()
+    let raf = 0
+    const look = () => { raf = 0; setNight(heading.current!.getBoundingClientRect().top < innerHeight * 0.52 && panel.current!.getBoundingClientRect().bottom > innerHeight * 0.5) }
+    const ask = () => { raf ||= requestAnimationFrame(look) }
+    look()
+    addEventListener("scroll", ask, { passive: true })
+    addEventListener("resize", ask)
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", ask); removeEventListener("resize", ask) }
   }, [])
   useEffect(() => {
     document.documentElement.toggleAttribute("data-night", night)
@@ -51,9 +55,9 @@ export function Start() {
 
   const heads = [start.kind, start.tasks, start.hours, picked.length ? start.result : start.skipped]
   return (
-    <section ref={section} id="start" className="start" aria-labelledby="start-title">
+    <section id="start" className="start" aria-labelledby="start-title">
       <div className="night" aria-hidden />
-      <div className="s-head center"><h2 id="start-title">{start.title}</h2><p>{start.text}</p></div>
+      <div className="s-head center"><h2 ref={heading} id="start-title">{start.title}</h2><p>{start.text}</p></div>
       <div ref={panel} className="panel" data-step={step}>
         <div className="q">
           <div className="q-top">

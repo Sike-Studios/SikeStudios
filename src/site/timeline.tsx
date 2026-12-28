@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { steps } from "@/content"
-import { Go } from "@/hero/hero"
-import { CTA } from "@/content"
 import { useScrub } from "@/lib/motion"
 
 interface Plan { w: number; h: number; d: string; at: [number, number][] }
@@ -9,7 +7,7 @@ interface Plan { w: number; h: number; d: string; at: [number, number][] }
 const WIDE: Plan = {
   w: 1160, h: 1240,
   at: [[742, 150], [300, 440], [690, 730], [372, 1000]],
-  d: "M1500 -60 C1180 -70 750 -20 742 150 C736 240 540 318 640 366 C716 402 742 268 626 262 C480 256 312 330 300 440 C286 580 380 620 520 622 C640 624 690 650 690 730 C690 830 590 846 500 852 C410 858 372 910 372 1000 C372 1130 380 1215 456 1215",
+  d: "M1500 -60 C1180 -70 750 -20 742 150 C736 240 540 318 640 366 C716 402 742 268 626 262 C480 256 312 330 300 440 C286 580 380 620 520 622 C640 624 690 650 690 730 C690 830 590 846 500 852 C410 858 372 910 372 1000 C372 1110 580 1120 580 1240",
 }
 const TALL: Plan = {
   w: 350, h: 1010,
@@ -75,7 +73,6 @@ export function Timeline() {
           </li>
         ))}
       </ol>
-      <Go href="#start" className="tl-go">{CTA}</Go>
     </div>
   )
 }

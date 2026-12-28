@@ -2,11 +2,11 @@ import { clamp, mix, range } from "@/lib/motion"
 import type { Board, Mode } from "./layout"
 
 /** The browser window everything turns around, in its own pixels. */
-export const WIN = { w: 1120, h: 700, bar: 52, text: 17 }
+export const WIN = { w: 1120, h: 700, bar: 52, text: 17, slim: 32, small: 12 }
 /** The rendered laptop, drawn so its screen is exactly as big as the window. */
-export const MAC = { w: 1764, h: 1235, x: -322, y: -185, mid: 0.361, tall: 0.58 }
+export const MAC = { w: 1714, h: 1200, x: -297, y: -181, mid: 0.367, tall: 0.545 }
 /** Corners of the laptop's glass around the window: top left, top right, bottom right, bottom left. */
-const GLASS = [0.18537, 0.14959, 0.81463, 0.14959, 0.82015, 0.71177, 0.17985, 0.71177].map((n, i) => (i % 2 ? n * MAC.h + MAC.y : n * MAC.w + MAC.x))
+const GLASS = [0.17621, 0.15352, 0.82379, 0.15352, 0.82964, 0.73243, 0.17036, 0.73243].map((n, i) => (i % 2 ? n * MAC.h + MAC.y : n * MAC.w + MAC.x))
 const FLAT = [0, 0, WIN.w, 0, WIN.w, WIN.h, 0, WIN.h]
 
 /** Where the window's top left corner is on screen, and how big one of its pixels is. */
@@ -14,11 +14,15 @@ export interface Cam { x: number; y: number; z: number }
 
 /** How long each part of the shot lasts, in screens of scrolling. */
 export const lengths = (mode: Mode, services: number) => {
-  const parts = { tab: mode === "feed" ? 0.4 : 0.75, push: 0.9, load: 0.4, pull: 0.9, fill: 0.3, out: 1.1, rest: 0.5, side: 0.8, list: services * 0.42, tail: 0.1 }
+  // Touch screens move by the finger, so each service gets a little more room there.
+  const step = mode === "feed" ? 0.5 : 0.42
+  const parts = { tab: mode === "feed" ? 0.26 : 0.42, push: 0.5, load: 0.2, pull: 0.46, fill: 0.08, out: 0.7, rest: mode === "feed" ? 0.2 : 0.24, side: mode === "feed" ? 0.28 : 0.42, list: services * step, tail: 0.1 }
   let sum = 0
   const at = {} as Record<keyof typeof parts, [number, number]>
   for (const [k, v] of Object.entries(parts)) { at[k as keyof typeof parts] = [sum, sum + v]; sum += v }
-  return { ...at, total: sum }
+  // Where the page comes to rest: the heading, then every service.
+  const stops = [mix(...at.rest, 0.5), ...Array.from({ length: services }, (_, i) => at.list[0] + (i + 0.5) * step)]
+  return { ...at, total: sum, step, stops }
 }
 export type Lengths = ReturnType<typeof lengths>
 
@@ -29,7 +33,7 @@ function glide(a: Cam, b: Cam, t: number): Cam {
   return { x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), z }
 }
 
-export interface Keys { card: Cam; tab: Cam; url: Cam; close: Cam; fill: Cam; rest: Cam; side: Cam; cardH: number; tabH: number }
+export interface Keys { card: Cam; tab: Cam; url: Cam; close: Cam; fill: Cam; rest: Cam; side: Cam; cardH: number; tabH: number; text: number }
 export interface Scene {
   vw: number; vh: number; mode: Mode; board: Board; scale: number
   /** Screen position of a point on the dashboard. */
@@ -65,11 +69,11 @@ export function keysFor({ vw, vh, mode, board, scale, on, text, a, b }: Scene): 
     const z = Math.min(1220, w, r.height / MAC.tall) / MAC.w
     return { x: r.left + r.width / 2 - (WIN.w / 2) * z, y: r.top + r.height / 2 - MAC.w * MAC.mid * z - MAC.y * z, z }
   }
-  return { card, tab, url, close, fill, rest: place(a, vw * 1.14), side: place(b, b.width * 1.2), cardH, tabH }
+  return { card, tab, url, close, fill, rest: place(a, vw * 1.14), side: place(b, b.width * 1.2), cardH, tabH, text }
 }
 
 export function shoot(u: number, at: Lengths, k: Keys): Cam {
-  const t = (part: keyof Omit<Lengths, "total">) => range(u, ...at[part])
+  const t = (part: keyof Omit<Lengths, "total" | "step" | "stops">) => range(u, ...at[part])
   if (u < at.push[0]) return glide(k.card, k.tab, soft(range(u, mix(...at.tab, 0.52), at.tab[1])))
   if (u < at.load[0]) return glide(k.tab, k.url, soft(t("push")))
   if (u < at.pull[0]) return glide(k.url, k.close, t("load"))

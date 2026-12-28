@@ -12,12 +12,15 @@
 - The look: minimal, serious, results. Ink on white, serif headlines, real product pieces. No characters, no illustrations, no loud colors.
 - Green only appears when something got done (booked, paid, live). The sticky note is the one other color: it is the old way.
 - References: steep.app and Notion for the approach, not to copy. Vanta for the opening.
-- The laptop is our own render: unbranded, one picture (`public/laptop/open`). The site on its screen is real page content, held to the glass by `src/hero/camera.ts`.
+- The laptop is our own render: unbranded, one picture (`public/laptop/slim`). The site on its screen is real page content, held to the glass by `src/hero/camera.ts`.
 - Demos on the laptop: Vanta, Flower Studio, Loco Exotics. No real company's name on any of them.
 - The hero story: loose pieces around the headline become one page built for that business. All numbers in it are example data and labeled so.
 
 - Page order: hero, one continuous shot, the line, the questions, about, common questions.
 - The shot (`src/hero/camera.ts` and `src/site/show.tsx`) runs on one scroll value: the pointer clicks Website in the dashboard, the camera goes into the address, comes back out to a demo site filling the screen, then the laptop, then "We build the site.", then the services list. No cuts between sections.
+- From "We build the site." on, one swipe, wheel turn or arrow key moves one stop (`src/hero/pager.ts`; CSS scroll snapping on touch). Never let a hard swipe skip a service.
+- The browser goes dark behind the loading line, left to right, and its bar slims down on the laptop.
+- The green behind the questions starts when the heading is mid-screen and ends as the panel leaves. Measured by position, because observer margins do nothing inside an iframe.
 - Services are one list with one stage. A name and one sentence each, and the working piece beside it.
 - No true black. The darkest color is a very dark green (`--ink`, #0d1f17), and the page fades to the same green behind the questions.
 - One light on the whole page: a faint blur behind the hero headline, green into pink, that barely drifts. It is gone once the shot starts. Grain everywhere. No glows on cards, no sparkles.
