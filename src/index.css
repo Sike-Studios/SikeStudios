@@ -2,24 +2,24 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #16191b;
+  --foreground: #0d1f17;
   --card: #ffffff;
-  --muted: #f4f5f5;
-  --muted-foreground: #4b5259;
-  --primary: #16191b;
+  --muted: #f2f5f3;
+  --muted-foreground: #45514b;
+  --primary: #0d1f17;
   --primary-foreground: #ffffff;
   --accent: #1d6b47;
-  --border: #e9eaec;
-  --input: #d9dcdf;
-  --ring: #16191b;
+  --border: #e4e9e6;
+  --input: #d6dcd9;
+  --ring: #0d1f17;
   --destructive: #b42318;
 
-  /* Everything is ink on white. Green only shows up when something got done. */
-  --ink: #16191b;
-  --mute: #4b5259;
-  --line: #e9eaec;
-  --mist: #f4f5f5;
-  --fog: #fafafa;
+  /* Ink is a green so dark it almost reads as black. There is no true black on the page. Bright green only shows up when something got done. */
+  --ink: #0d1f17;
+  --mute: #45514b;
+  --line: #e4e9e6;
+  --mist: #f2f5f3;
+  --fog: #f9fbfa;
   --done: #1d6b47;
   --done-wash: #e6f2ea;
   --font-display: "Source Serif 4 Variable", ui-serif, Georgia, serif;
@@ -60,7 +60,7 @@
   body { background: var(--grain-soft) 0 0 / 180px var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
   h1, h2 { text-wrap: balance; font-family: var(--font-display); font-weight: 500; }
   h3 { text-wrap: balance; }
-  ::selection { background: #e6f2ea; color: #16191b; }
+  ::selection { background: #e6f2ea; color: #0d1f17; }
   p { text-wrap: pretty; }
 }
 

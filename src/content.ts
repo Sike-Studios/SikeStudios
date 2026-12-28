@@ -17,20 +17,16 @@ export const hero = {
 }
 
 export const websites = {
-  title: "Be the one they pick.",
-  text: "Your website is the first thing most people see. We build it to win them over, then let them book, ask and pay right there.",
+  title: "We build the site.",
+  text: "One that wins people over, then lets them book, ask and pay right there.",
 }
 /** Shown on the laptop, in this order. `secs` is how long each one stays up. */
-export const demos: { id: string; name: string; what: string; image: string; video?: string; secs: number }[] = [
-  { id: "vanta", name: "Vanta", what: "Demo, exotic auto repair", image: "work/vanta.jpg", video: "work/vanta.mp4", secs: 9.8 },
+export const demos: { id: string; name: string; what: string; image: string; video?: string; large?: string; secs: number }[] = [
+  { id: "vanta", name: "Vanta", what: "Demo, exotic auto repair", image: "work/vanta.jpg", video: "work/vanta.mp4", large: "work/vanta-l.mp4", secs: 9.8 },
   { id: "flower", name: "Flower Studio", what: "Concept, flower delivery", image: "work/flower.jpg", secs: 6 },
   { id: "loco", name: "Loco Exotics", what: "Demo, luxury car service", image: "work/loco.jpg", video: "work/loco.mp4", secs: 7.7 },
 ]
 
-export const leadsText = {
-  title: "Get your leads off the sticky notes.",
-  text: "Every name, what they asked for and what happens next, on one board your whole team can see. We build it around how you already sell.",
-}
 export const board = [{ name: "New" }, { name: "Talking" }, { name: "Quoted" }, { name: "Won" }]
 /** from: where the note starts, as a share of the board (desktop x, y, then phone x, y). m: column and row on phones. */
 export const leads: { name: string; what: string; worth: string; note: string; at: [number, number]; m?: [number, number]; moves?: boolean; turn: number; from: [number, number, number, number] }[] = [
@@ -45,15 +41,19 @@ export const leads: { name: string; what: string; worth: string; note: string; a
   { name: "Leo Grant", what: "Repair", worth: "$640", note: "did Leo pay", at: [3, 0], m: [1, 1], turn: -5, from: [0.86, 0.66, 0.22, 0.66] },
 ]
 
-export const toolsTitle = "And everything else that eats the week."
-export const tools = [
-  { id: "calls", title: "Missed calls get an answer", text: "A text goes out right away, so they book with you and not the next name on the list." },
-  { id: "google", title: "Your Google profile stays right", text: "Hours, photos and posts kept current. Review replies are drafted for your OK." },
-  { id: "invoices", title: "Invoices chase themselves", text: "They go out when the job is done, with reminders until they are paid." },
-  { id: "booking", title: "Cancellations fill themselves", text: "Someone drops out and the next person waiting gets the offer." },
-  { id: "review", title: "Know what to fix first", text: "We map where the week goes and tell you what is worth changing. Sometimes that is nothing." },
-  { id: "system", title: "One system, not nine spreadsheets", text: "Jobs, stock, staff, whatever you track. Built for how your team works, and only you decide who sees it." },
-]
+/** Everything we do, one line each. The first one is the laptop the page has just pulled back from. */
+export const servicesTitle = "And everything behind it."
+export const services = [
+  { id: "site", name: "Websites", text: "Designed and built by us, made to turn a visit into a booking." },
+  { id: "leads", name: "Leads and CRM", text: "Every name, what they asked for and what happens next, on one board." },
+  { id: "calls", name: "Calls and chat", text: "Miss one and a text goes out right away, so they book with you and not the next name." },
+  { id: "booking", name: "Scheduling", text: "Someone cancels, and the next person waiting gets the offer." },
+  { id: "invoices", name: "Invoices", text: "They go out when the job is done, with reminders until they are paid." },
+  { id: "google", name: "Google profile", text: "Hours, photos and posts kept current. Review replies are drafted for your OK." },
+  { id: "system", name: "Custom systems", text: "Jobs, stock, staff, whatever lives in nine spreadsheets now. Only you decide who sees it." },
+  { id: "review", name: "Bottleneck review", text: "We map where the week goes and tell you what to fix first. Sometimes that is nothing." },
+] as const
+export type ServiceId = (typeof services)[number]["id"]
 
 /** Each title splits in two where the line passes through it. */
 export const process = { title: "How it goes." }

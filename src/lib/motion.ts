@@ -43,14 +43,14 @@ export function useSeen(ref: RefObject<Element | null>, amount = 0.4) {
   return seen
 }
 
-/** Walks through steps, waiting the given seconds in each, then starts over. Rests on the last step for reduced motion. */
+/** Walks through steps, waiting the given seconds in each, then starts over. Starts fresh every time it comes on, and rests on the last step for reduced motion. */
 export function useLoop(waits: number[], on: boolean) {
   const [quiet] = useState(still)
   const [step, setStep] = useState(quiet ? waits.length - 1 : 0)
   const wait = waits[step]
   useEffect(() => {
-    if (quiet || !on) return
-    const id = setTimeout(() => setStep((s) => (s + 1) % waits.length), wait * 1000)
+    if (quiet) return
+    const id = on ? setTimeout(() => setStep((s) => (s + 1) % waits.length), wait * 1000) : setTimeout(() => setStep(0), 700)
     return () => clearTimeout(id)
   }, [quiet, on, step, wait, waits.length])
   return step

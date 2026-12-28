@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react"
 import { CONTACT_EMAIL, kinds, start, tasks, type TaskId } from "@/content"
 
-const GRAYS = ["#16191b", "#5a636b", "#8f979e", "#bcc2c7"]
+const GRAYS = ["#0d1f17", "#5a636b", "#8f979e", "#bcc2c7"]
 const GREENS = ["#1d6b47", "#3a9466", "#74bd94", "#aedcc2"]
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"], ROWS = 10
 const money = (n: number) => "$" + Math.round(n).toLocaleString("en-US")

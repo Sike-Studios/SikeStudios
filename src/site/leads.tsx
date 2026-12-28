@@ -3,7 +3,7 @@ import { board, leads } from "@/content"
 import { ease, mix, range, still } from "@/lib/motion"
 
 /** Sticky notes straighten up, turn into cards and file themselves. */
-export function LeadBoard() {
+export function LeadBoard({ on }: { on: boolean }) {
   const wrap = useRef<HTMLDivElement>(null)
   const cards = useRef<(HTMLDivElement | null)[]>([])
   const [width, setWidth] = useState(0)
@@ -14,7 +14,7 @@ export function LeadBoard() {
     return () => watch.disconnect()
   }, [])
 
-  const small = width < 700
+  const small = width < 560
   const cols = small ? board.slice(0, 2) : board
   const notes = small ? leads.filter((l) => l.m) : leads
   const pad = small ? 8 : 14, gap = small ? 8 : 12, top = small ? 48 : 56, h = small ? 82 : 84
@@ -49,23 +49,21 @@ export function LeadBoard() {
   }, [width])
   const latest = useRef(draw)
   latest.current = draw
-  // It plays by itself as soon as a good part of the board shows, so it is done while the heading is still up.
   const at = useRef(0)
   useEffect(() => { draw(at.current) }, [draw])
+  // It plays when its turn comes, and goes back to sticky notes once it is out of sight.
   useEffect(() => {
-    if (still()) { at.current = 1; draw(1); return }
+    if (still()) { latest.current(at.current = 1); return }
+    if (!on) { const id = setTimeout(() => latest.current(at.current = 0), 700); return () => clearTimeout(id) }
     let raf = 0, start = 0
     const run = (now: number) => {
       start ||= now
-      at.current = Math.min(1, (now - start) / 1900)
-      latest.current(at.current)
+      latest.current(at.current = Math.max(at.current, Math.min(1, (now - start) / 2100)))
       if (at.current < 1) raf = requestAnimationFrame(run)
     }
-    const sight = new IntersectionObserver(([e]) => { if (e.isIntersecting) { sight.disconnect(); raf = requestAnimationFrame(run) } }, { rootMargin: "0px 0px -24% 0px" })
-    sight.observe(wrap.current!)
-    return () => { sight.disconnect(); cancelAnimationFrame(raf) }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+    const id = setTimeout(() => { raf = requestAnimationFrame(run) }, 260)
+    return () => { clearTimeout(id); cancelAnimationFrame(raf) }
+  }, [on])
 
   return (
     <div ref={wrap} className="lb" style={{ height }} data-won={won || undefined}>
@@ -76,7 +74,7 @@ export function LeadBoard() {
         const s = spot(l, won)
         return (
           <div key={l.name} ref={(n) => { cards.current[i] = n }} className="lb-card" data-lit={(won && i === mover) || undefined} style={{ left: 0, top: 0, translate: `${s.x}px ${s.y}px` }}>
-            <div className="lb-row"><b>{l.name}</b><span>{l.worth}</span><small>{l.what}</small></div>
+            <div className="lb-row"><b>{l.name}</b><small>{l.what}</small><span>{l.worth}</span></div>
             <p>{l.note}</p>
           </div>
         )

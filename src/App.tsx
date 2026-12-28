@@ -2,13 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { ArrowUpRight, Menu, X } from "lucide-react"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { Go, Hero, type Stage } from "@/hero/hero"
-import { LeadBoard } from "@/site/leads"
 import { Start } from "@/site/start"
 import { Timeline } from "@/site/timeline"
-import { Tools } from "@/site/tools"
-import { Websites } from "@/site/websites"
 import { useActiveSection } from "@/lib/use-active-section"
-import { COMPANY_LINKEDIN, CONTACT_EMAIL, CTA, about, faqs, founders, leadsText, nav, process, toolsTitle } from "@/content"
+import { COMPANY_LINKEDIN, CONTACT_EMAIL, CTA, about, faqs, founders, nav, process } from "@/content"
 import "@/site/site.css"
 
 // Plain type until the new logo is ready.
@@ -17,14 +14,14 @@ const Logo = () => <a href="#top" className="logo">Sike Studios</a>
 function Header({ stage }: { stage: Stage }) {
   const [open, setOpen] = useState(false)
   const active = useActiveSection()
-  const past = stage > 0
+  const past = stage > 0, away = stage === 3
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
     addEventListener("keydown", onKey)
     return () => removeEventListener("keydown", onKey)
   }, [])
   return (
-    <header data-solid={stage === 2 || open || undefined} className="site-head">
+    <header data-solid={stage === 2 || open || undefined} data-away={(away && !open) || undefined} className="site-head">
       <div className="head-in">
         <Logo />
         <nav aria-label="Main" className="head-nav">
@@ -39,14 +36,14 @@ function Header({ stage }: { stage: Stage }) {
 }
 
 /** On phones the button stays within thumb reach until the questions start. */
-function MobileCta() {
+function MobileCta({ away }: { away: boolean }) {
   const [show, setShow] = useState(true)
   useEffect(() => {
     const sight = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top > 0))
     sight.observe(document.getElementById("start")!)
     return () => sight.disconnect()
   }, [])
-  return <div data-show={show || undefined} inert={!show} className="thumb-cta"><Go href="#start">{CTA}</Go></div>
+  return <div data-show={(show && !away) || undefined} inert={!show || away} className="thumb-cta"><Go href="#start">{CTA}</Go></div>
 }
 
 /** Headings settle into place once, the first time they are seen. */
@@ -70,11 +67,6 @@ export default function App() {
       <Header stage={stage} />
       <main id="main">
         <Hero onPast={setStage} />
-        <Websites />
-
-        <Section id="leads"><SectionHead title={leadsText.title} text={leadsText.text} /><LeadBoard /></Section>
-        <Section id="tools" className="fog"><SectionHead title={toolsTitle} /><Tools /></Section>
-
         <section id="process" className="process"><div className="wrap"><SectionHead title={process.title} /></div><Timeline /></section>
         <Start />
 
@@ -109,7 +101,7 @@ export default function App() {
           <p>© {new Date().getFullYear()} Sike Studios</p>
         </div>
       </footer>
-      <MobileCta />
+      <MobileCta away={stage === 3} />
     </div>
   )
 }

@@ -20,11 +20,11 @@ const pair: Board = {
     chat: { x: 372, y: 52, w: 344, h: 330 }, bills: { x: 372, y: 394, w: 344, h: 380 }, slot: { x: 372, y: 786, w: 344, h: 308 },
   },
 }
-/** Phones: one column, in the order the story happens. */
+/** Phones: one column, in the order the story happens. The website is last, because the camera goes into it from there. */
 const feed = (w: number): Board => {
   const cards = {} as Board["cards"]
   let y = 48
-  const tall: [CardId, number][] = [["site", 210], ["chat", 326], ["leads", 268], ["slot", 206], ["bills", 278], ["review", 288], ["hours", 214]]
+  const tall: [CardId, number][] = [["chat", 326], ["leads", 268], ["slot", 206], ["bills", 278], ["review", 288], ["hours", 214], ["site", 210]]
   for (const [id, h] of tall) { cards[id] = { x: 8, y, w: w - 16, h }; y += h + 10 }
   return { w, h: y - 2, side: 0, top: 48, cards }
 }
