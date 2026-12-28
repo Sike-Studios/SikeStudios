@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import { Pause, Play } from "lucide-react"
 import { demos, websites } from "@/content"
-import { Glow } from "@/hero/hero"
 import { still, useSeen } from "@/lib/motion"
 import { Laptop } from "@/site/laptop"
 
@@ -27,7 +26,6 @@ export function Websites() {
   return (
     <section ref={wrap} id="services" className="websites" aria-labelledby="websites-title">
       <div className="w-pin">
-        <Glow className="mid" />
         <div className="wrap w-top">
           <div className="w-text">
             <h2 id="websites-title">{websites.title}</h2>

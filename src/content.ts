@@ -66,7 +66,7 @@ export const steps = [
 
 export const start = {
   title: "See what we can do for you.",
-  text: "Three quick questions. Then we show you where we would start.",
+  text: "Your turn. Answer three quick questions and we show you where we would start.",
   kind: "What kind of business is it?",
   tasks: "What eats your week?",
   hours: "How many hours a week does it take?",

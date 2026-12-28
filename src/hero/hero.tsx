@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from "react"
 import { ArrowRight, CalendarDays, Globe, LayoutGrid, MessageSquare, Receipt, Star, Users } from "lucide-react"
 import { CTA, hero } from "@/content"
 import { Chat, Hours, Invoices, Leads, Review, Schedule, Website, type Answer, type CardProps } from "./cards"
 import { BEATS, DONE, LAST, WHERE, businesses, since, type Business } from "./data"
-import { IDS, boardFor, looseFor, modeFor, type Board, type CardId } from "./layout"
+import { IDS, boardFor, looseFor, modeFor, pageFor, widen, type Board, type CardId } from "./layout"
 import "./hero.css"
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v))
@@ -27,8 +27,15 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
   const title = useRef<HTMLDivElement>(null)
   const nodes = useRef<Partial<Record<CardId, HTMLDivElement | null>>>({})
   const [still] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches)
-  const [size, setSize] = useState(() => ({ vw: innerWidth, vh: innerHeight }))
-  const layout = boardFor(size.vw), mode = modeFor(size.vw)
+  // vw is what media queries see. wide leaves out the scrollbar, so things centre with the rest of the page.
+  const [size, setSize] = useState(() => ({ vw: innerWidth, wide: document.documentElement.clientWidth, vh: innerHeight }))
+  const mode = modeFor(size.vw)
+  const { base, layout, head, bar, room, scale } = useMemo(() => {
+    const base = boardFor(size.vw), feed = mode === "feed"
+    const head = 68, bar = feed ? 60 : 72, room = size.vh - head - bar - (feed ? 92 : 26), page = pageFor(size.vw, size.wide)
+    const scale = feed ? 1 : Math.min(page / base.w, room / base.h)
+    return { base, layout: feed ? base : widen(base, page / scale), head, bar, room, scale }
+  }, [size, mode])
   const [biz, setBiz] = useState(0)
   const [step, setStep] = useState(still ? LAST : 0)
   const [picked, setPicked] = useState(false)
@@ -61,27 +68,27 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     const fit = () => setSize((s) => {
       // Phone browsers resize when their toolbar hides. Only width changes should move things.
       const vh = wrap.current?.querySelector<HTMLElement>(".pin")?.clientHeight ?? innerHeight
-      return s.vw === innerWidth && Math.abs(s.vh - vh) < 2 ? s : { vw: innerWidth, vh }
+      const wide = document.documentElement.clientWidth
+      return s.vw === innerWidth && s.wide === wide && Math.abs(s.vh - vh) < 2 ? s : { vw: innerWidth, wide, vh }
     })
     fit()
     addEventListener("resize", fit)
-    return () => removeEventListener("resize", fit)
+    // The scrollbar showing up after the opening changes the width without a resize event.
+    const watch = new ResizeObserver(fit)
+    watch.observe(wrap.current!.parentElement!)
+    return () => { removeEventListener("resize", fit); watch.disconnect() }
   }, [])
 
   useLayoutEffect(() => {
     const el = wrap.current!, bd = board.current!
-    const { vw, vh } = size
-    const loose = looseFor(vw, vh, layout)
-    const head = 68, bar = mode === "feed" ? 60 : 72, foot = mode === "feed" ? 92 : 26
-    const room = vh - head - bar - foot
-    const s = mode === "feed" ? 1 : Math.min(1.2, (vw - 48) / layout.w, room / layout.h)
+    const { wide: vw, vh } = size, s = scale
+    const loose = looseFor(vw, vh, base, mode)
     // On phones the page is longer than the screen, so scrolling moves through it.
     const pan = mode === "feed" ? Math.max(0, layout.h - room) : 0
     const bx = vw / 2, by = head + bar + (mode === "feed" ? layout.h / 2 : Math.max(0, (room - layout.h * s) / 2) + (layout.h * s) / 2)
     const dockPx = vh * (mode === "feed" ? 0.85 : 1.05), holdPx = mode === "feed" ? pan * 1.15 + vh * 0.25 : vh * 0.95
     el.style.height = still ? "" : `${vh + dockPx + holdPx}px`
     bd.style.setProperty("--scale", `${s}`)
-    title.current!.style.setProperty("--w", `${layout.w * s}px`)
     const low: CardId[] = mode === "desk" ? ["leads", "review"] : ["review"]
     copy.current!.style.setProperty("--room", `${Math.min(...low.map((id) => loose[id].y - (layout.cards[id].h * loose[id].k) / 2)) - 8}px`)
     if (still) {
@@ -91,7 +98,7 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
       return () => gone.disconnect()
     }
 
-    const st = { p: 0, last: 0, raf: 0, seen: true, dock: false, stage: 0 as Stage, step: 0, at: 0 }
+    const st = { p: 0, last: 0, raf: 0, seen: true, dock: false, stage: 0 as Stage, step: 0, at: 0, w: {} as Partial<Record<CardId, number>> }
     // How far down the page each beat happens on a phone.
     const marks = BEATS.map(([beat], i) => {
       const c = layout.cards[WHERE[beat]], first = BEATS.findIndex(([x]) => WHERE[x] === WHERE[beat])
@@ -134,7 +141,10 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
         const cx = slot.x + slot.w / 2, cy = slot.y + slot.h / 2
         const X = (lx - bx) / s + layout.w / 2, Y = (ly - by - y) / s + layout.h / 2
         const size = mix((at.k / s) * mix(0.8, 1, e), 1, j)
-        node.style.transform = `translate3d(${((X - cx) * free).toFixed(2)}px, ${((Y - cy) * free).toFixed(2)}px, 0) scale(${size.toFixed(4)})`
+        // Loose cards keep their own width and stretch to the column as they land.
+        const cw = Math.round(mix(base.cards[id].w, slot.w, j))
+        if (st.w[id] !== cw) { st.w[id] = cw; node.style.width = `${cw}px` }
+        node.style.transform = `translate3d(${((X - cx) * free + (slot.w - cw) / 2).toFixed(2)}px, ${((Y - cy) * free).toFixed(2)}px, 0) scale(${size.toFixed(4)})`
         node.style.opacity = Math.min(1, e * 1.6).toFixed(3)
         node.style.setProperty("--lift", free.toFixed(3))
       })
@@ -159,7 +169,7 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
     sight.observe(el)
     draw(performance.now())
     return () => { cancelAnimationFrame(st.raf); sight.disconnect() }
-  }, [size, layout.w, mode, still, onPast, intro])
+  }, [size, base, layout, room, head, bar, scale, mode, still, onPast, intro])
 
   useEffect(() => {
     if (intro === "done") return
@@ -175,7 +185,6 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
   useEffect(() => { document.documentElement.classList.toggle("intro", intro === "count") }, [intro])
 
   const b = businesses[biz]
-  const lit = (id: CardId) => !!beat && WHERE[beat] === id && (beat === "draft" ? answer === "post" : beat === "posted" ? answer !== "skip" : DONE.includes(beat))
   return (
     <section ref={wrap} className="hero" data-mode={mode} data-intro={intro} data-still={still || undefined} data-docked={docked || still || undefined} aria-label="Introduction">
       {intro !== "done" && <Loader />}
@@ -196,7 +205,7 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
           {IDS.map((id) => {
             const Card = CARDS[id], { x, y, w, h } = layout.cards[id]
             return (
-              <div key={id} ref={(n) => { nodes.current[id] = n }} className={`card is-${id}`} aria-hidden={id !== "review" || undefined} data-lit={lit(id) || undefined} style={{ left: x, top: y, width: w, height: h }}
+              <div key={id} ref={(n) => { nodes.current[id] = n }} className={`card is-${id}`} aria-hidden={id !== "review" || undefined} style={{ left: x, top: y, width: w, height: h }}
                 {...(id === "review" && { onPointerEnter: (e: PointerEvent) => setHold(e.pointerType === "mouse"), onPointerLeave: () => setHold(false), onFocus: () => setHold(true), onBlur: () => setHold(false) })}>
                 <Card b={b} step={step} h={h} answer={answer} onAnswer={setAnswer} />
               </div>
@@ -208,8 +217,8 @@ export function Hero({ onPast }: { onPast: (stage: Stage) => void }) {
   )
 }
 
-/** Soft light behind everything, green into peach. It breathes in place. */
-export const Glow = ({ className = "" }: { className?: string }) => <div className={`glow ${className}`} aria-hidden><i /><i /><i /></div>
+/** The one soft light on the page: green into pink, right behind the headline. */
+const Glow = () => <div className="glow" aria-hidden><i /></div>
 
 function Loader() {
   const [n, setN] = useState(0)

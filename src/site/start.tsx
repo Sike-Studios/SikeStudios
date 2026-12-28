@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowLeft, ArrowRight, Check, Minus, Plus } from "lucide-react"
 import { CONTACT_EMAIL, kinds, start, tasks, type TaskId } from "@/content"
-import { Glow } from "@/hero/hero"
 
 const GRAYS = ["#16191b", "#5a636b", "#8f979e", "#bcc2c7"]
 const GREENS = ["#1d6b47", "#3a9466", "#74bd94", "#aedcc2"]
@@ -22,6 +21,20 @@ export function Start() {
   const picked = useMemo(() => (Object.keys(hours) as TaskId[]).map((id) => ({ id, hours: hours[id]!, ...tasks[id], name: k?.names?.[id] ?? tasks[id].name })), [hours, k])
   const total = picked.reduce((n, t) => n + t.hours, 0)
 
+  // While this section holds the middle of the screen, the rest of the page goes dark behind it,
+  // the way it does behind a dialog. Everything before it was a demo; this is the part to use.
+  const section = useRef<HTMLElement>(null)
+  const [night, setNight] = useState(false)
+  useEffect(() => {
+    const sight = new IntersectionObserver(([e]) => setNight(e.isIntersecting), { rootMargin: "-44% 0px -44% 0px" })
+    sight.observe(section.current!)
+    return () => sight.disconnect()
+  }, [])
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-night", night)
+    return () => document.documentElement.removeAttribute("data-night")
+  }, [night])
+
   const go = (n: number) => { moved.current = true; setStep(n) }
   useEffect(() => {
     if (!moved.current) return
@@ -38,8 +51,8 @@ export function Start() {
 
   const heads = [start.kind, start.tasks, start.hours, picked.length ? start.result : start.skipped]
   return (
-    <section id="start" className="start" aria-labelledby="start-title">
-      <Glow />
+    <section ref={section} id="start" className="start" aria-labelledby="start-title">
+      <div className="night" aria-hidden />
       <div className="s-head center"><h2 id="start-title">{start.title}</h2><p>{start.text}</p></div>
       <div ref={panel} className="panel" data-step={step}>
         <div className="q">

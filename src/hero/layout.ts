@@ -29,14 +29,28 @@ const feed = (w: number): Board => {
   return { w, h: y - 2, side: 0, top: 48, cards }
 }
 
+/** The same board, with its columns stretched until it is w wide. Heights stay. */
+export function widen(b: Board, w: number): Board {
+  if (w <= b.w) return b
+  const cols = [...new Map(Object.values(b.cards).map((c) => [c.x, c.w]))].sort((m, n) => m[0] - n[0])
+  const grow = 1 + (w - b.w) / cols.reduce((n, [, cw]) => n + cw, 0)
+  let shift = 0
+  const at = new Map(cols.map(([x, cw]) => { const place = { x: x + shift, w: cw * grow }; shift += cw * (grow - 1); return [x, place] as const }))
+  const cards = Object.fromEntries(Object.entries(b.cards).map(([id, c]) => [id, { ...c, ...at.get(c.x)! }])) as Board["cards"]
+  return { ...b, w, cards }
+}
+
+/** Width of the page column. The same numbers as --page in index.css. */
+export const pageFor = (vw: number, room: number) => Math.min(room - (vw >= 900 ? 80 : 40), 1240)
+
 export type Mode = "desk" | "pair" | "feed"
 export const modeFor = (vw: number): Mode => (vw >= 1000 ? "desk" : vw >= 760 ? "pair" : "feed")
 export const boardFor = (vw: number) => ({ desk: () => desk, pair: () => pair, feed: () => feed(Math.min(vw - 24, 480)) })[modeFor(vw)]()
 
 export interface Loose { x: number; y: number; k: number }
 /** Centre and size of each card while it is still loose around the headline, in screen pixels. */
-export function looseFor(vw: number, vh: number, b: Board): Record<CardId, Loose> {
-  const mode = modeFor(vw), c = vw / 2
+export function looseFor(vw: number, vh: number, b: Board, mode: Mode): Record<CardId, Loose> {
+  const c = vw / 2
   const make = (id: CardId, left: number, top: number, k: number): Loose => ({ x: left + (b.cards[id].w * k) / 2, y: top + (b.cards[id].h * k) / 2, k })
   if (mode === "desk") {
     const k = Math.min(1.08, Math.max(0.7, Math.min(vw / 1440, vh / 880)))
